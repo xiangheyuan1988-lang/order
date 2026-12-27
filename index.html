@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>線上掃碼點餐</title>
+    <style>
+        :root {
+            --primary: #d9534f;
+            --bg: #f5f6f8;
+            --card: #ffffff;
+            --text: #333333;
+            --subtext: #777777;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 90px; }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 { font-size: 1.2rem; font-weight: 700; }
+        .table-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .table-badge input {
+            width: 60px;
+            border: none;
+            border-radius: 6px;
+            padding: 3px 6px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            text-align: center;
+            color: var(--primary);
+        }
+
+        .category-tabs {
+            display: flex;
+            overflow-x: auto;
+            background: var(--card);
+            padding: 10px 12px;
+            gap: 8px;
+            position: sticky;
+            top: 56px;
+            z-index: 90;
+            border-bottom: 1px solid #eee;
+            scrollbar-width: none;
+        }
+        .category-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            white-space: nowrap;
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            background: #fff;
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .loading-box {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--subtext);
+            font-size: 1.05rem;
+        }
+
+        .menu-section { padding: 14px 14px 4px; }
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            padding-left: 8px;
+            border-left: 4px solid var(--primary);
+            color: #222;
+        }
+        .item-card {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .item-info h3 { font-size: 1rem; margin-bottom: 4px; }
+        .item-info .price { color: var(--primary); font-weight: 700; font-size: 0.95rem; }
+
+        .qty-control { display: flex; align-items: center; gap: 10px; }
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--primary);
+            background: #fff;
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        .qty-btn.plus { background: var(--primary); color: #fff; }
+        .qty-num { min-width: 20px; text-align: center; font-weight: 700; font-size: 1rem; }
+
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            padding: 12px 16px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+        .total-info { font-size: 0.9rem; color: var(--subtext); }
+        .total-info strong { font-size: 1.25rem; color: var(--primary); margin-left: 4px; }
+        .submit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-box {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 14px;
+            padding: 20px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-box h2 { font-size: 1.2rem; margin-bottom: 12px; text-align: center; }
+        .summary-list { list-style: none; border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 10px 0; margin-bottom: 14px; }
+        .summary-list li { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.95rem; }
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-actions button { flex: 1; padding: 11px; border-radius: 8px; border: none; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        .btn-cancel { background: #eee; color: #333; }
+        .btn-confirm { background: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>線上點餐系統</h1>
+    <div class="table-badge">
+        <span>桌號</span>
+        <input type="text" id="tableInput" placeholder="輸入">
+    </div>
+</header>
+
+<div class="category-tabs" id="categoryTabs"></div>
+<div id="menuContainer">
+    <div class="loading-box" id="loadingText">⏳ 正在載入最新菜單...</div>
+</div>
+
+<div class="bottom-bar">
+    <div class="total-info">
+        已選 <span id="totalCount">0</span> 項 ｜ 預估 <strong id="totalPrice">$0</strong>
+    </div>
+    <button class="submit-btn" id="openModalBtn" disabled>查看訂單</button>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+        <h2>確認點餐明細（桌號：<span id="modalTableNo"></span>）</h2>
+        <ul class="summary-list" id="summaryList"></ul>
+        <div style="text-align: right; font-weight: bold; margin-bottom: 16px; font-size: 1.1rem;">
+            總計：<span id="modalTotalPrice" style="color: var(--primary);"></span>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeModal()">返回修改</button>
+            <button class="btn-confirm" id="finalSubmitBtn" onclick="submitOrder()">確認送出廚房</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==============================================================
+    // 請把你的 Google Apps Script 網頁應用程式網址貼在下方引號內
+    // ==============================================================
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzoSEQTCuefN6M8oIhTgkXj9hW3cc5KLRYHW-D6sRkH3SxfZ-fwD3aeYdT8ziJ-VSs/exec";
+
+    // 固定分類顯示順序（與你的 order 試算表從左到右完全一致）
+    const CATEGORY_ORDER = ["單點魚", "魚", "抓魚", "家常菜", "雞、菜、麵", "海鮮、湯", "白飯"];
+
+    let menuGroups = []; // 存放從試算表抓回來的分類菜單
+    let cart = {};       // 購物車 { itemId: qty }
+
+    // 自動讀取網址上的 ?table=桌號
+    const urlParams = new URLSearchParams(window.location.search);
+    const tableFromUrl = urlParams.get("table");
+    const tableInput = document.getElementById("tableInput");
+    if (tableFromUrl) {
+        tableInput.value = tableFromUrl;
+    }
+
+    // 從 Google 試算表的「menu」分頁自動載入菜單
+    async function loadMenuFromSheet() {
+        try {
+            const response = await fetch(GAS_URL + "?action=menu");
+            const data = await response.json();
+
+            if (data.status === "success" && data.menu.length > 0) {
+                groupAndRenderMenu(data.menu);
+            } else {
+                document.getElementById("loadingText").textContent = "⚠️ 菜單目前是空的，請檢查試算表 menu 分頁！";
+            }
+        } catch (err) {
+            document.getElementById("loadingText").textContent = "❌ 菜單載入失敗，請確認 GAS_URL 是否正確且已重新部署新版本。";
+            console.error(err);
+        }
+    }
+
+    function groupAndRenderMenu(rawItems) {
+        const groupedMap = {};
+        rawItems.forEach(item => {
+            if (!groupedMap[item.category]) {
+                groupedMap[item.category] = [];
+            }
+            groupedMap[item.category].push(item);
+        });
+
+        // 依照預設順序排列分類，若有額外新分類則排在後面
+        const allCategories = Object.keys(groupedMap);
+        allCategories.sort((a, b) => {
+            const idxA = CATEGORY_ORDER.indexOf(a);
+            const idxB = CATEGORY_ORDER.indexOf(b);
+            if (idxA === -1 && idxB === -1) return 0;
+            if (idxA === -1) return 1;
+            if (idxB === -1) return -1;
+            return idxA - idxB;
+        });
+
+        menuGroups = allCategories.map(cat => ({
+            category: cat,
+            items: groupedMap[cat]
+        }));
+
+        renderUI();
+    }
+
+    function renderUI() {
+        const tabsContainer = document.getElementById("categoryTabs");
+        const menuContainer = document.getElementById("menuContainer");
+        tabsContainer.innerHTML = "";
+        menuContainer.innerHTML = "";
+
+        menuGroups.forEach((group, idx) => {
+            const tab = document.createElement("button");
+            tab.className = "tab-btn" + (idx === 0 ? " active" : "");
+            tab.textContent = group.category;
+            tab.onclick = () => {
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+                tab.classList.add("active");
+                document.getElementById("sec-" + idx).scrollIntoView({ behavior: "smooth", block: "start" });
+            };
+            tabsContainer.appendChild(tab);
+
+            const section = document.createElement("div");
+            section.className = "menu-section";
+            section.id = "sec-" + idx;
+            section.innerHTML = `<div class="section-title">${group.category}</div>`;
+
+            group.items.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "item-card";
+                card.innerHTML = `
+                    <div class="item-info">
+                        <h3>${item.name}</h3>
+                        <div class="price">$${item.price}</div>
+                    </div>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="updateQty('${item.id}', -1)">-</button>
+                        <span class="qty-num" id="qty-${item.id}">0</span>
+                        <button class="qty-btn plus" onclick="updateQty('${item.id}', 1)">+</button>
+                    </div>
+                `;
+                section.appendChild(card);
+            });
+
+            menuContainer.appendChild(section);
+        });
+    }
+
+    function updateQty(itemId, delta) {
+        const current = cart[itemId] || 0;
+        const next = Math.max(0, current + delta);
+        if (next === 0) {
+            delete cart[itemId];
+        } else {
+            cart[itemId] = next;
+        }
+        document.getElementById("qty-" + itemId).textContent = next;
+        updateBottomBar();
+    }
+
+    function updateBottomBar() {
+        let totalCount = 0;
+        let totalPrice = 0;
+
+        menuGroups.forEach(group => {
+            group.items.forEach(item => {
+                const qty = cart[item.id] || 0;
+                if (qty > 0) {
+                    totalCount += qty;
+                    totalPrice += item.price * qty;
+                }
+            });
+        });
+
+        document.getElementById("totalCount").textContent = totalCount;
+        document.getElementById("totalPrice").textContent = "$" + totalPrice;
+        document.getElementById("openModalBtn").disabled = (totalCount === 0);
+    }
+
+    document.getElementById("openModalBtn").onclick = () => {
+        const tableNo = tableInput.value.trim();
+        if (!tableNo) {
+            alert("請先在右上角輸入您的「桌號」喔！");
+            tableInput.focus();
+            return;
+        }
+
+        document.getElementById("modalTableNo").textContent = tableNo;
+        const summaryList = document.getElementById("summaryList");
+        summaryList.innerHTML = "";
+        let totalPrice = 0;
+
+        menuGroups.forEach(group => {
+            group.items.forEach(item => {
+                const qty = cart[item.id] || 0;
+                if (qty > 0) {
+                    const sub = item.price * qty;
+                    totalPrice += sub;
+                    const li = document.createElement("li");
+                    li.innerHTML = `<span>${item.name} x ${qty}</span><span>$${sub}</span>`;
+                    summaryList.appendChild(li);
+                }
+            });
+        });
+
+        document.getElementById("modalTotalPrice").textContent = "$" + totalPrice;
+        document.getElementById("confirmModal").style.display = "flex";
+    };
+
+    function closeModal() {
+        document.getElementById("confirmModal").style.display = "none";
+    }
+
+    async function submitOrder() {
+        const tableNo = tableInput.value.trim();
+        const btn = document.getElementById("finalSubmitBtn");
+        btn.disabled = true;
+        btn.textContent = "傳送中...";
+
+        // 使用 D 欄的「POS名稱」組裝成試算表格式，送往 order 分頁
+        const categoriesPayload = {};
+        menuGroups.forEach(group => {
+            const lines = [];
+            group.items.forEach(item => {
+                const qty = cart[item.id] || 0;
+                if (qty > 0) {
+                    lines.push(`${item.posName} x ${qty}`);
+                }
+            });
+            if (lines.length > 0) {
+                categoriesPayload[group.category] = lines.join("\n");
+            }
+        });
+
+        const payload = {
+            table_no: tableNo,
+            categories: categoriesPayload
+        };
+
+        try {
+            await fetch(GAS_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            alert(`🎉 桌號【${tableNo}】點餐成功！訂單已送往廚房準備中。`);
+            cart = {};
+            document.querySelectorAll(".qty-num").forEach(el => el.textContent = "0");
+            updateBottomBar();
+            closeModal();
+        } catch (err) {
+            alert("網路傳送失敗，請檢查網路或通知服務人員：" + err);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "確認送出廚房";
+        }
+    }
+
+    loadMenuFromSheet();
+</script>
+</body>
+</html>
