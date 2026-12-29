@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -11,10 +12,14 @@
             --card: #ffffff;
             --text: #333333;
             --subtext: #777777;
+            --success-bg: #e8f6ee;
+            --success-text: #1b6b3a;
+            --warn-bg: #fff4e5;
+            --warn-text: #8a4b08;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); padding-bottom: 90px; }
-        
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 96px; }
+
         header {
             background: var(--primary);
             color: white;
@@ -27,7 +32,7 @@
             justify-content: space-between;
             align-items: center;
         }
-        header h1 { font-size: 1.2rem; font-weight: 700; }
+        header h1 { font-size: 1.2rem; font-weight: 700; user-select: none; cursor: pointer; }
         .table-badge {
             background: rgba(255,255,255,0.2);
             padding: 5px 12px;
@@ -39,7 +44,7 @@
             gap: 6px;
         }
         .table-badge input {
-            width: 60px;
+            width: 64px;
             border: none;
             border-radius: 6px;
             padding: 3px 6px;
@@ -48,6 +53,20 @@
             text-align: center;
             color: var(--primary);
         }
+
+        .status-banner {
+            display: none;
+            margin: 10px 14px 0;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            line-height: 1.45;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .status-banner.success { display: flex; background: var(--success-bg); color: var(--success-text); border: 1px solid #b7e4c7; }
+        .status-banner.warn { display: flex; background: var(--warn-bg); color: var(--warn-text); border: 1px solid #ffd8a8; }
 
         .category-tabs {
             display: flex;
@@ -104,9 +123,11 @@
             justify-content: space-between;
             align-items: center;
             box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            gap: 10px;
         }
         .item-info h3 { font-size: 1rem; margin-bottom: 4px; }
         .item-info .price { color: var(--primary); font-weight: 700; font-size: 0.95rem; }
+        .item-info .sub-note { color: var(--subtext); font-size: 0.82rem; margin-top: 2px; }
 
         .qty-control { display: flex; align-items: center; gap: 10px; }
         .qty-btn {
@@ -125,6 +146,18 @@
         }
         .qty-btn.plus { background: var(--primary); color: #fff; }
         .qty-num { min-width: 20px; text-align: center; font-weight: 700; font-size: 1rem; }
+
+        .select-weight-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
 
         .bottom-bar {
             position: fixed;
@@ -166,30 +199,79 @@
         .modal-box {
             background: white;
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
             border-radius: 14px;
             padding: 20px;
-            max-height: 80vh;
+            max-height: 82vh;
             overflow-y: auto;
         }
         .modal-box h2 { font-size: 1.2rem; margin-bottom: 12px; text-align: center; }
         .summary-list { list-style: none; border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 10px 0; margin-bottom: 14px; }
-        .summary-list li { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.95rem; }
+        .summary-list li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 0.95rem; gap: 8px; }
+        .summary-remove-btn {
+            border: none;
+            background: #fdecea;
+            color: var(--primary);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
         .modal-actions { display: flex; gap: 10px; }
         .modal-actions button { flex: 1; padding: 11px; border-radius: 8px; border: none; font-size: 1rem; font-weight: bold; cursor: pointer; }
         .btn-cancel { background: #eee; color: #333; }
         .btn-confirm { background: var(--primary); color: white; }
+        .btn-confirm:disabled { background: #ccc; cursor: not-allowed; }
+
+        .weight-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .weight-option {
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 10px;
+            padding: 10px 8px;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .weight-option.active {
+            border-color: var(--primary);
+            background: #fff5f5;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .weight-option .w-label { font-size: 0.95rem; font-weight: 700; }
+        .weight-option .w-price { font-size: 0.82rem; color: var(--subtext); }
+        .weight-qty-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0 14px;
+            border-top: 1px solid #eee;
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 <body>
 
 <header>
-    <h1>線上點餐系統</h1>
+    <h1 id="brandTitle" title="連續點擊 5 次可進行店員解鎖">線上點餐系統</h1>
     <div class="table-badge">
         <span>桌號</span>
         <input type="text" id="tableInput" placeholder="輸入">
     </div>
 </header>
+
+<div class="status-banner" id="statusBanner">
+    <span id="statusBannerText"></span>
+</div>
 
 <div class="category-tabs" id="categoryTabs"></div>
 <div id="menuContainer">
@@ -203,13 +285,15 @@
     <button class="submit-btn" id="openModalBtn" disabled>查看訂單</button>
 </div>
 
+<!-- 確認訂單視窗 -->
 <div class="modal-overlay" id="confirmModal">
     <div class="modal-box">
         <h2>確認點餐明細（桌號：<span id="modalTableNo"></span>）</h2>
         <ul class="summary-list" id="summaryList"></ul>
-        <div style="text-align: right; font-weight: bold; margin-bottom: 16px; font-size: 1.1rem;">
+        <div style="text-align: right; font-weight: bold; margin-bottom: 12px; font-size: 1.1rem;">
             總計：<span id="modalTotalPrice" style="color: var(--primary);"></span>
         </div>
+        <div id="modalDupWarning" style="display:none; color: var(--warn-text); background: var(--warn-bg); padding: 8px 10px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 12px;"></div>
         <div class="modal-actions">
             <button class="btn-cancel" onclick="closeModal()">返回修改</button>
             <button class="btn-confirm" id="finalSubmitBtn" onclick="submitOrder()">確認送出廚房</button>
@@ -217,19 +301,66 @@
     </div>
 </div>
 
+<!-- 抓魚重量 / 飯麵點心 / 白飯規格選擇視窗 -->
+<div class="modal-overlay" id="weightModal">
+    <div class="modal-box">
+        <h2 id="weightModalTitle">選擇規格</h2>
+        <div class="weight-grid" id="weightOptionGrid"></div>
+        <div class="weight-qty-row">
+            <span style="font-weight: 700;">數量</span>
+            <div class="qty-control">
+                <button class="qty-btn" onclick="changeWeightQty(-1)">-</button>
+                <span class="qty-num" id="weightQtyNum">1</span>
+                <button class="qty-btn plus" onclick="changeWeightQty(1)">+</button>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeWeightModal()">取消</button>
+            <button class="btn-confirm" id="confirmWeightBtn" onclick="confirmWeightSelection()">加入訂單</button>
+        </div>
+    </div>
+</div>
+
 <script>
-    // ==============================================================
-    // 請把你的 Google Apps Script 網頁應用程式網址貼在下方引號內
-    // ==============================================================
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzoSEQTCuefN6M8oIhTgkXj9hW3cc5KLRYHW-D6sRkH3SxfZ-fwD3aeYdT8ziJ-VSs/exec";
 
-    // 固定分類顯示順序（與你的 order 試算表從左到右完全一致）
-    const CATEGORY_ORDER = ["單點魚", "魚", "抓魚", "家常菜", "雞、菜、麵", "海鮮、湯", "白飯"];
+    // 固定分類顯示順序
+    const CATEGORY_ORDER = [
+        "單點魚",
+        "抓魚重量",
+        "抓魚",
+        "家常菜",
+        "珍珠土雞",
+        "青菜",
+        "雞、菜、麵",
+        "海鮮類、湯品",
+        "海鮮、湯",
+        "飯、麵、點心類",
+        "白飯"
+    ];
 
-    let menuGroups = []; // 存放從試算表抓回來的分類菜單
-    let cart = {};       // 購物車 { itemId: qty }
+    // 使用彈窗選規格的分類（抓魚重量、飯/麵/點心、白飯）
+    const GROUPED_PICKER_CATEGORIES = ["抓魚重量", "飯、麵、點心類", "白飯"];
 
-    // 自動讀取網址上的 ?table=桌號
+    // 隱藏式解鎖密碼（連點左上角「線上點餐系統」5 下觸發）
+    const STAFF_UNLOCK_CODE = "8888";
+
+    // 防重複送單冷卻時間（預設 30 分鐘）
+    const DUPLICATE_COOLDOWN_MS = 30 * 60 * 1000;
+    const LOCK_STORAGE_KEY = "pos_submitted_tables_v1";
+
+    let menuItemsById = {};
+    let menuGroups = [];
+    let groupedPickersByCat = {};
+    let cart = {};
+    let isSubmitting = false;
+
+    let selectedWeightItemId = null;
+    let selectedWeightQty = 1;
+
+    let titleTapCount = 0;
+    let titleTapTimer = null;
+
     const urlParams = new URLSearchParams(window.location.search);
     const tableFromUrl = urlParams.get("table");
     const tableInput = document.getElementById("tableInput");
@@ -237,7 +368,122 @@
         tableInput.value = tableFromUrl;
     }
 
-    // 從 Google 試算表的「menu」分頁自動載入菜單
+    tableInput.addEventListener("input", () => {
+        refreshTableLockBanner();
+    });
+
+    // 隱藏式解鎖：5 秒內連點左上角標題 5 次
+    document.getElementById("brandTitle").addEventListener("click", () => {
+        titleTapCount += 1;
+        clearTimeout(titleTapTimer);
+        titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 5000);
+
+        if (titleTapCount >= 5) {
+            titleTapCount = 0;
+            const code = prompt("請輸入店員解鎖密碼：");
+            if (code === null) return;
+            if (code.trim() === STAFF_UNLOCK_CODE) {
+                const tableNo = tableInput.value.trim();
+                if (tableNo) {
+                    unlockTableByKey(normalizeTableKey(tableNo));
+                    refreshTableLockBanner();
+                    alert(`已解除桌號【${tableNo}】的送單鎖定。`);
+                } else {
+                    const clearAll = confirm("目前未填桌號，是否要清除所有已鎖定桌號？");
+                    if (clearAll) {
+                        localStorage.removeItem(LOCK_STORAGE_KEY);
+                        hideBanner();
+                        alert("已清除所有桌號鎖定。");
+                    }
+                }
+            } else {
+                alert("密碼錯誤");
+            }
+        }
+    });
+
+    function getSubmittedMap() {
+        try {
+            return JSON.parse(localStorage.getItem(LOCK_STORAGE_KEY) || "{}");
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveSubmittedMap(map) {
+        localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function normalizeTableKey(tableNo) {
+        return String(tableNo || "").trim().toUpperCase();
+    }
+
+    function getTableLockRecord(tableNo) {
+        const key = normalizeTableKey(tableNo);
+        if (!key) return null;
+        const map = getSubmittedMap();
+        const rec = map[key];
+        if (!rec) return null;
+        if (Date.now() - rec.timestamp > DUPLICATE_COOLDOWN_MS) {
+            delete map[key];
+            saveSubmittedMap(map);
+            return null;
+        }
+        return rec;
+    }
+
+    function markTableSubmitted(tableNo) {
+        const key = normalizeTableKey(tableNo);
+        if (!key) return;
+        const map = getSubmittedMap();
+        map[key] = {
+            timestamp: Date.now(),
+            tableNo: String(tableNo).trim()
+        };
+        saveSubmittedMap(map);
+    }
+
+    function unlockTableByKey(key) {
+        const map = getSubmittedMap();
+        delete map[key];
+        saveSubmittedMap(map);
+    }
+
+    function showBanner(type, message) {
+        const banner = document.getElementById("statusBanner");
+        const text = document.getElementById("statusBannerText");
+        banner.className = `status-banner ${type}`;
+        text.textContent = message;
+    }
+
+    function hideBanner() {
+        document.getElementById("statusBanner").className = "status-banner";
+    }
+
+    function refreshTableLockBanner() {
+        const tableNo = tableInput.value.trim();
+        const rec = getTableLockRecord(tableNo);
+        if (rec) {
+            const timeStr = new Date(rec.timestamp).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+            showBanner("warn", `⚠️ 桌號【${rec.tableNo}】已於 ${timeStr} 送出過訂單，系統已防重複送單。`);
+        } else if (document.getElementById("statusBanner").classList.contains("warn")) {
+            hideBanner();
+        }
+    }
+
+    function parseGroupedVariant(category, itemName) {
+        const trimmed = String(itemName).trim();
+        if (category === "抓魚重量") {
+            const match = trimmed.match(/^(.+?)(\d+(?:斤半|斤|兩)?)$/);
+            if (match) return { species: match[1].trim(), weightLabel: match[2].trim() };
+        }
+        if (category === "飯、麵、點心類" || category === "白飯") {
+            const match = trimmed.match(/^(.+?)(\d+(?:份|碗|條|盤|個))$/);
+            if (match) return { species: match[1].trim(), weightLabel: match[2].trim() };
+        }
+        return { species: trimmed, weightLabel: trimmed };
+    }
+
     async function loadMenuFromSheet() {
         try {
             const response = await fetch(GAS_URL + "?action=menu");
@@ -245,6 +491,7 @@
 
             if (data.status === "success" && data.menu.length > 0) {
                 groupAndRenderMenu(data.menu);
+                refreshTableLockBanner();
             } else {
                 document.getElementById("loadingText").textContent = "⚠️ 菜單目前是空的，請檢查試算表 menu 分頁！";
             }
@@ -255,16 +502,42 @@
     }
 
     function groupAndRenderMenu(rawItems) {
+        menuItemsById = {};
         const groupedMap = {};
+        const pickerMaps = {};
+        GROUPED_PICKER_CATEGORIES.forEach(cat => { pickerMaps[cat] = {}; });
+
         rawItems.forEach(item => {
-            if (!groupedMap[item.category]) {
-                groupedMap[item.category] = [];
+            menuItemsById[item.id] = item;
+
+            if (GROUPED_PICKER_CATEGORIES.includes(item.category)) {
+                const { species, weightLabel } = parseGroupedVariant(item.category, item.name);
+                if (!pickerMaps[item.category][species]) {
+                    pickerMaps[item.category][species] = [];
+                }
+                pickerMaps[item.category][species].push({ ...item, weightLabel });
+            } else {
+                if (!groupedMap[item.category]) {
+                    groupedMap[item.category] = [];
+                }
+                groupedMap[item.category].push(item);
             }
-            groupedMap[item.category].push(item);
         });
 
-        // 依照預設順序排列分類，若有額外新分類則排在後面
-        const allCategories = Object.keys(groupedMap);
+        groupedPickersByCat = {};
+        GROUPED_PICKER_CATEGORIES.forEach(cat => {
+            groupedPickersByCat[cat] = Object.keys(pickerMaps[cat]).map(species => ({
+                species,
+                variants: pickerMaps[cat][species]
+            }));
+        });
+
+        const activePickerCats = GROUPED_PICKER_CATEGORIES.filter(cat => groupedPickersByCat[cat].length > 0);
+        const allCategories = Array.from(new Set([
+            ...Object.keys(groupedMap),
+            ...activePickerCats
+        ]));
+
         allCategories.sort((a, b) => {
             const idxA = CATEGORY_ORDER.indexOf(a);
             const idxB = CATEGORY_ORDER.indexOf(b);
@@ -276,7 +549,7 @@
 
         menuGroups = allCategories.map(cat => ({
             category: cat,
-            items: groupedMap[cat]
+            items: groupedMap[cat] || []
         }));
 
         renderUI();
@@ -304,24 +577,122 @@
             section.id = "sec-" + idx;
             section.innerHTML = `<div class="section-title">${group.category}</div>`;
 
-            group.items.forEach(item => {
-                const card = document.createElement("div");
-                card.className = "item-card";
-                card.innerHTML = `
-                    <div class="item-info">
-                        <h3>${item.name}</h3>
-                        <div class="price">$${item.price}</div>
-                    </div>
-                    <div class="qty-control">
-                        <button class="qty-btn" onclick="updateQty('${item.id}', -1)">-</button>
-                        <span class="qty-num" id="qty-${item.id}">0</span>
-                        <button class="qty-btn plus" onclick="updateQty('${item.id}', 1)">+</button>
-                    </div>
-                `;
-                section.appendChild(card);
-            });
+            if (GROUPED_PICKER_CATEGORIES.includes(group.category)) {
+                const groups = groupedPickersByCat[group.category] || [];
+                const btnLabel = group.category === "抓魚重量"
+                    ? "選擇重量"
+                    : group.category === "白飯"
+                        ? "選擇碗數"
+                        : "選擇份數";
+                const priceHint = group.category === "抓魚重量"
+                    ? "依重量計價"
+                    : group.category === "白飯"
+                        ? "依碗數計價"
+                        : "依份數計價";
+
+                groups.forEach((pickerGroup, gIdx) => {
+                    const card = document.createElement("div");
+                    card.className = "item-card";
+                    card.innerHTML = `
+                        <div class="item-info">
+                            <h3>${pickerGroup.species}</h3>
+                            <div class="price">${priceHint}（共 ${pickerGroup.variants.length} 種規格）</div>
+                            <div class="sub-note" id="picker-summary-${idx}-${gIdx}">尚未選擇</div>
+                        </div>
+                        <button class="select-weight-btn" onclick="openPickerModal(${idx}, ${gIdx})">${btnLabel}</button>
+                    `;
+                    section.appendChild(card);
+                });
+            } else {
+                group.items.forEach(item => {
+                    const card = document.createElement("div");
+                    card.className = "item-card";
+                    card.innerHTML = `
+                        <div class="item-info">
+                            <h3>${item.name}</h3>
+                            <div class="price">$${item.price}</div>
+                        </div>
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="updateQty('${item.id}', -1)">-</button>
+                            <span class="qty-num" id="qty-${item.id}">0</span>
+                            <button class="qty-btn plus" onclick="updateQty('${item.id}', 1)">+</button>
+                        </div>
+                    `;
+                    section.appendChild(card);
+                });
+            }
 
             menuContainer.appendChild(section);
+        });
+
+        refreshPickerSummaries();
+    }
+
+    function openPickerModal(groupIdx, pickerIdx) {
+        const group = menuGroups[groupIdx];
+        if (!group) return;
+        const pickerGroup = (groupedPickersByCat[group.category] || [])[pickerIdx];
+        if (!pickerGroup) return;
+
+        const existingVariant = pickerGroup.variants.find(v => (cart[v.id] || 0) > 0);
+        selectedWeightItemId = existingVariant ? existingVariant.id : pickerGroup.variants[0].id;
+        selectedWeightQty = existingVariant ? cart[existingVariant.id] : 1;
+
+        const actionWord = group.category === "抓魚重量"
+            ? "重量"
+            : group.category === "白飯"
+                ? "碗數"
+                : "份數";
+        document.getElementById("weightModalTitle").textContent = `選擇【${pickerGroup.species}】${actionWord}`;
+        const grid = document.getElementById("weightOptionGrid");
+        grid.innerHTML = "";
+
+        pickerGroup.variants.forEach(v => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "weight-option" + (v.id === selectedWeightItemId ? " active" : "");
+            btn.innerHTML = `<span class="w-label">${v.weightLabel}</span><span class="w-price">$${v.price}</span>`;
+            btn.onclick = () => {
+                selectedWeightItemId = v.id;
+                document.querySelectorAll(".weight-option").forEach(el => el.classList.remove("active"));
+                btn.classList.add("active");
+            };
+            grid.appendChild(btn);
+        });
+
+        document.getElementById("weightQtyNum").textContent = selectedWeightQty;
+        document.getElementById("weightModal").style.display = "flex";
+    }
+
+    function changeWeightQty(delta) {
+        selectedWeightQty = Math.max(1, selectedWeightQty + delta);
+        document.getElementById("weightQtyNum").textContent = selectedWeightQty;
+    }
+
+    function closeWeightModal() {
+        document.getElementById("weightModal").style.display = "none";
+    }
+
+    function confirmWeightSelection() {
+        if (!selectedWeightItemId) return;
+        cart[selectedWeightItemId] = (cart[selectedWeightItemId] || 0) + selectedWeightQty;
+        refreshPickerSummaries();
+        updateBottomBar();
+        closeWeightModal();
+    }
+
+    function refreshPickerSummaries() {
+        menuGroups.forEach((group, idx) => {
+            if (!GROUPED_PICKER_CATEGORIES.includes(group.category)) return;
+            const groups = groupedPickersByCat[group.category] || [];
+            groups.forEach((pickerGroup, gIdx) => {
+                const el = document.getElementById(`picker-summary-${idx}-${gIdx}`);
+                if (!el) return;
+                const picked = pickerGroup.variants
+                    .filter(v => (cart[v.id] || 0) > 0)
+                    .map(v => `${v.weightLabel} x${cart[v.id]}`);
+                el.textContent = picked.length > 0 ? `已選：${picked.join("、")}` : "尚未選擇";
+            });
         });
     }
 
@@ -333,7 +704,9 @@
         } else {
             cart[itemId] = next;
         }
-        document.getElementById("qty-" + itemId).textContent = next;
+        const qtyEl = document.getElementById("qty-" + itemId);
+        if (qtyEl) qtyEl.textContent = next;
+        refreshPickerSummaries();
         updateBottomBar();
     }
 
@@ -341,14 +714,13 @@
         let totalCount = 0;
         let totalPrice = 0;
 
-        menuGroups.forEach(group => {
-            group.items.forEach(item => {
-                const qty = cart[item.id] || 0;
-                if (qty > 0) {
-                    totalCount += qty;
-                    totalPrice += item.price * qty;
-                }
-            });
+        Object.keys(cart).forEach(itemId => {
+            const qty = cart[itemId] || 0;
+            const item = menuItemsById[itemId];
+            if (item && qty > 0) {
+                totalCount += qty;
+                totalPrice += item.price * qty;
+            }
         });
 
         document.getElementById("totalCount").textContent = totalCount;
@@ -369,46 +741,88 @@
         summaryList.innerHTML = "";
         let totalPrice = 0;
 
-        menuGroups.forEach(group => {
-            group.items.forEach(item => {
-                const qty = cart[item.id] || 0;
-                if (qty > 0) {
-                    const sub = item.price * qty;
-                    totalPrice += sub;
-                    const li = document.createElement("li");
-                    li.innerHTML = `<span>${item.name} x ${qty}</span><span>$${sub}</span>`;
-                    summaryList.appendChild(li);
-                }
-            });
+        Object.keys(cart).forEach(itemId => {
+            const qty = cart[itemId] || 0;
+            const item = menuItemsById[itemId];
+            if (!item || qty <= 0) return;
+            const sub = item.price * qty;
+            totalPrice += sub;
+            const li = document.createElement("li");
+            li.innerHTML = `
+                <span>${item.name} x ${qty}</span>
+                <span style="display:flex;align-items:center;gap:8px;">
+                    <strong>$${sub}</strong>
+                    <button class="summary-remove-btn" onclick="removeCartItem('${itemId}')">移除</button>
+                </span>
+            `;
+            summaryList.appendChild(li);
         });
 
         document.getElementById("modalTotalPrice").textContent = "$" + totalPrice;
+
+        const lockRec = getTableLockRecord(tableNo);
+        const dupWarning = document.getElementById("modalDupWarning");
+        const submitBtn = document.getElementById("finalSubmitBtn");
+        if (lockRec) {
+            const timeStr = new Date(lockRec.timestamp).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+            dupWarning.style.display = "block";
+            dupWarning.textContent = `此桌號（${tableNo}）已於 ${timeStr} 送出過訂單，為避免重複出單已鎖定。如需加點請由店員解除鎖定。`;
+            submitBtn.disabled = true;
+        } else {
+            dupWarning.style.display = "none";
+            submitBtn.disabled = false;
+        }
+
         document.getElementById("confirmModal").style.display = "flex";
     };
+
+    function removeCartItem(itemId) {
+        delete cart[itemId];
+        const qtyEl = document.getElementById("qty-" + itemId);
+        if (qtyEl) qtyEl.textContent = "0";
+        refreshPickerSummaries();
+        updateBottomBar();
+        if (Object.keys(cart).length === 0) {
+            closeModal();
+        } else {
+            document.getElementById("openModalBtn").click();
+        }
+    }
 
     function closeModal() {
         document.getElementById("confirmModal").style.display = "none";
     }
 
     async function submitOrder() {
+        if (isSubmitting) return;
         const tableNo = tableInput.value.trim();
+        if (!tableNo) {
+            alert("請先輸入桌號！");
+            return;
+        }
+        if (getTableLockRecord(tableNo)) {
+            alert(`桌號【${tableNo}】已送出過訂單，無法重複送單。`);
+            return;
+        }
+
+        isSubmitting = true;
         const btn = document.getElementById("finalSubmitBtn");
         btn.disabled = true;
         btn.textContent = "傳送中...";
 
-        // 使用 D 欄的「POS名稱」組裝成試算表格式，送往 order 分頁
         const categoriesPayload = {};
-        menuGroups.forEach(group => {
-            const lines = [];
-            group.items.forEach(item => {
-                const qty = cart[item.id] || 0;
-                if (qty > 0) {
-                    lines.push(`${item.posName} x ${qty}`);
-                }
-            });
-            if (lines.length > 0) {
-                categoriesPayload[group.category] = lines.join("\n");
+        Object.keys(cart).forEach(itemId => {
+            const qty = cart[itemId] || 0;
+            const item = menuItemsById[itemId];
+            if (!item || qty <= 0) return;
+            if (!categoriesPayload[item.category]) {
+                categoriesPayload[item.category] = [];
             }
+            categoriesPayload[item.category].push(`${item.posName} x ${qty}`);
+        });
+
+        Object.keys(categoriesPayload).forEach(cat => {
+            categoriesPayload[cat] = categoriesPayload[cat].join("\n");
         });
 
         const payload = {
@@ -424,15 +838,20 @@
                 body: JSON.stringify(payload)
             });
 
-            alert(`🎉 桌號【${tableNo}】點餐成功！訂單已送往廚房準備中。`);
+            markTableSubmitted(tableNo);
             cart = {};
             document.querySelectorAll(".qty-num").forEach(el => el.textContent = "0");
+            refreshPickerSummaries();
             updateBottomBar();
             closeModal();
+
+            showBanner("success", `✅ 桌號【${tableNo}】已送出廚房！同桌號已鎖定防重複送單。`);
+            alert(`🎉 桌號【${tableNo}】點餐成功！訂單已送往廚房準備中。`);
         } catch (err) {
             alert("網路傳送失敗，請檢查網路或通知服務人員：" + err);
-        } finally {
             btn.disabled = false;
+        } finally {
+            isSubmitting = false;
             btn.textContent = "確認送出廚房";
         }
     }
@@ -441,3 +860,5 @@
 </script>
 </body>
 </html>
+
+```
